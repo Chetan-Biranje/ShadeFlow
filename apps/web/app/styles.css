@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root{color-scheme:dark;background:#10151c;color:#edf3f5;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+header,.toolbar,.workspace,.preview{max-width:1600px;margin:auto}
+header{display:flex;align-items:center;gap:18px;padding:22px 28px;border-bottom:1px solid #293542}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:21px}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#73e1bd;color:#0b2420}
+.tagline,small,p,label{color:#a9b7c5}
+.toolbar{display:flex;align-items:center;gap:8px;padding:16px 28px;flex-wrap:wrap}
+h1{font-size:22px;margin:0 auto 0 0;font-weight:700}
+h2{font-size:15px;margin:0 0 12px;font-weight:700}
+button{background:#212c38;border:1px solid #344253;border-radius:7px;color:inherit;padding:7px 11px;cursor:pointer}
+button:hover:not(:disabled){border-color:#73e1bd}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:#73e1bd;color:#0b2420;font-weight:750}
+.workspace{display:grid;grid-template-columns:205px minmax(0,1fr) 260px;border-block:1px solid #293542}
+aside{padding:18px;background:#151d27}
+.palette button{display:block;width:100%;text-align:left;margin-bottom:8px}
+.palette small{display:block;line-height:1.35;margin-top:3px}
+.canvas{height:535px;background:#101822}
+.step{min-width:158px;padding:10px 14px;background:#202e3b;border:1px solid #3a5263;border-radius:9px}
+.step.selected{border-color:#73e1bd}
+.step-kind{display:block;color:#73e1bd;font-size:11px;text-transform:uppercase}
+textarea{width:100%;height:170px;background:#101822;border:1px solid #344253;border-radius:7px;padding:10px;margin:6px 0;font-family:monospace}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.preview{padding:18px 28px}
+.preview details{border-top:1px solid #293542;padding:8px 0}
+pre{overflow:auto}
+@media(max-width:900px){.workspace{grid-template-columns:170px minmax(0,1fr)}.inspector{grid-column:1/-1}}
+@media(max-width:560px){.workspace{grid-template-columns:1fr}.palette{display:flex;gap:6px;flex-wrap:wrap}.palette h2{width:100%}.palette button{width:auto}.palette small{display:none}.canvas{height:410px}.toolbar,header,.preview{padding-inline:14px}}

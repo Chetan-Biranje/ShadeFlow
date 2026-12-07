@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "nodes": [
+    {"id":"start","kind":"manual","config":{"active":true,"project":"ShadeFlow"},"position":{"x":30,"y":135}},
+    {"id":"is-active","kind":"condition","config":{"field":"active","equals":true},"position":{"x":275,"y":135}},
+    {"id":"ready","kind":"set","config":{"values":{"status":"ready"}},"position":{"x":530,"y":50}},
+    {"id":"paused","kind":"set","config":{"values":{"status":"paused"}},"position":{"x":530,"y":225}}
+  ],
+  "edges": [
+    {"id":"start-check","source":"start","target":"is-active","port":"out"},
+    {"id":"true-ready","source":"is-active","target":"ready","port":"true"},
+    {"id":"false-paused","source":"is-active","target":"paused","port":"false"}
+  ]
+}
