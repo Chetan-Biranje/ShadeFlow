@@ -10,7 +10,7 @@ ShadeFlow is a ShadeX project for visual workflow automation. This Phase 1 previ
 - Manual Trigger, Set Variables, Condition, Merge, and Transform JSON nodes.
 - Graph validation and step-by-step execution previews.
 
-## Run locally
+## Quick start
 
 Requires Node.js 24 and npm.
 
@@ -51,3 +51,7 @@ Report security issues using [SECURITY.md](SECURITY.md).
 ## License
 
 [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for the copyright.
+
+## First contribution
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow. Start with [this documentation issue](https://github.com/Chetan-Biranje/ShadeFlow/issues/2).
