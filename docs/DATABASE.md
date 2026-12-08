@@ -1,6 +1,6 @@
 # Proposed PostgreSQL schema
 
-Phase 1 uses browser draft storage. Introduce Prisma migrations when durable workflows and runs are implemented.
+The editor uses browser draft storage. The first Phase 2 increment stores only completed-run metadata in local SQLite. Introduce Prisma migrations when durable workflows and runs are implemented.
 
 | Table | Primary fields | Constraints |
 |---|---|---|
