@@ -55,3 +55,14 @@ Report security issues using [SECURITY.md](SECURITY.md).
 ## First contribution
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow. Start with [this documentation issue](https://github.com/Chetan-Biranje/ShadeFlow/issues/2).
+
+## Run history
+
+ShadeFlow saves summaries of the latest 100 completed manual runs. A summary
+contains a generated run ID, completion time, and step counts. Workflow inputs,
+node configurations, and outputs are excluded from history.
+
+SQLite stores the history under `.shadeflow/` in the server working directory.
+Set `SHADEFLOW_HISTORY_PATH` to choose a database file. Docker Compose uses a
+named volume so run summaries survive container restarts. Use one local
+instance. PostgreSQL and background execution are later Phase 2 work.
