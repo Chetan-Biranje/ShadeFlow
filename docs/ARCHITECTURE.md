@@ -6,7 +6,7 @@ The Next.js web app hosts the React Flow editor and a same-origin manual-run ada
 
 The engine validates the graph, including unique identifiers, port compatibility, one trigger, input cardinality and acyclicity. It schedules ready nodes in deterministic topological order. A node is skipped when no incoming edge carries active data. Merge consumes active predecessors in workflow edge order, with later input keys winning. Conditions compare one own top-level field using strict equality against a scalar. Transform copies own top-level fields into a new object, omitting missing source fields.
 
-The run endpoint limits JSON bodies to 64 KiB and the schema limits graphs to 50 nodes and 150 edges. The five nodes perform pure JSON operations. The deployment has no authentication and should be used only on loopback. There is no execution database or remote telemetry from the application.
+The run endpoint limits JSON bodies to 64 KiB and the schema limits graphs to 50 nodes and 150 edges. The five nodes perform pure JSON operations. The deployment has no authentication and should be used only on loopback. Run summaries live in a local SQLite database. The application sends no remote telemetry.
 
 ## Service boundaries for the next phases
 

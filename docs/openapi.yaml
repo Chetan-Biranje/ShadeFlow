@@ -4,6 +4,24 @@ info:
   version: 0.1.0
 paths:
   /api/v1/runs:
+    get:
+      operationId: listManualRuns
+      summary: List the latest 100 completed manual run summaries
+      responses:
+        '200':
+          description: Run summaries ordered newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [runs]
+                properties:
+                  runs:
+                    type: array
+                    maxItems: 100
+                    items:
+                      $ref: '#/components/schemas/RunSummary'
+        '503': {description: Run history is unavailable}
     post:
       operationId: runManualWorkflow
       summary: Validate and execute a local JSON workflow
@@ -58,6 +76,11 @@ paths:
                 type: object
                 required: [steps]
                 properties:
+                  run:
+                    $ref: '#/components/schemas/RunSummary'
+                  historyWarning:
+                    type: string
+                    description: Present if the workflow ran but saving its summary failed
                   steps:
                     type: array
                     items:
@@ -71,3 +94,14 @@ paths:
         '400': {description: Invalid JSON or workflow graph}
         '413': {description: Request body exceeds 64 KiB}
         '415': {description: Expected application/json}
+
+components:
+  schemas:
+    RunSummary:
+      type: object
+      required: [id, completedAt, succeeded, skipped]
+      properties:
+        id: {type: string, format: uuid}
+        completedAt: {type: string, format: date-time}
+        succeeded: {type: integer, minimum: 0}
+        skipped: {type: integer, minimum: 0}

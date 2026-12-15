@@ -1,5 +1,6 @@
 'use client';
 
+import type { RunSummary } from '../../../packages/database/run-history';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import {
   ReactFlow, ReactFlowProvider, Background, Controls, MiniMap, Handle, Position,
@@ -34,6 +35,9 @@ function Editor() {
   const [draft, setDraft] = useState('');
   const [status, setStatus] = useState('');
   const [steps, setSteps] = useState<ReturnType<typeof execute>>([]);
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const [history, setHistory] = useState<RunSummary[]>([]);
+  const [historyMessage, setHistoryMessage] = useState('Loading run history…');
   const [running, setRunning] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [copied, setCopied] = useState<Workflow['nodes'][number]>();
@@ -62,6 +66,25 @@ function Editor() {
       setStatus('Browser storage is unavailable. Export JSON to keep your work.');
     }
   }, [graph, hydrated]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function refreshHistory() {
+      try {
+        const response = await fetch('/api/v1/runs', { signal: controller.signal, cache: 'no-store' });
+        if (!response.ok) throw new Error('History request failed.');
+        const { runs } = await response.json();
+        if (!controller.signal.aborted) {
+          setHistory(runs);
+          setHistoryMessage(runs.length ? '' : 'No saved runs yet.');
+        }
+      } catch {
+        if (!controller.signal.aborted) setHistoryMessage('Run history is unavailable.');
+      }
+    }
+    void refreshHistory();
+    return () => controller.abort();
+  }, [historyVersion]);
 
   function select(id?: string, workflow = graph) {
     setSelected(id);
@@ -153,7 +176,8 @@ function Editor() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       setSteps(result.steps);
-      setStatus('Run complete.');
+      setStatus(result.historyWarning ?? 'Run complete.');
+      setHistoryVersion(version => version + 1);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Run failed.');
     } finally {
@@ -253,6 +277,15 @@ function Editor() {
       {steps.map(step => <details key={step.id}><summary>{graph.nodes.find(node => node.id === step.id)?.id} · {step.status}</summary>
         {'payload' in step && <pre>{JSON.stringify({ port: step.port, output: step.payload }, null, 2)}</pre>}
       </details>)}
+    </section>
+    <section className="preview" aria-labelledby="history-heading">
+      <h2 id="history-heading">Run history</h2>
+      {historyMessage && <p>{historyMessage}</p>}
+      {history.length > 0 && <ul>{history.map(run =>
+        <li key={run.id}>
+          <time dateTime={run.completedAt}>{new Date(run.completedAt).toLocaleString()}</time>
+          {' · '}{run.succeeded} succeeded · {run.skipped} skipped
+        </li>)}</ul>}
     </section>
   </>;
 }

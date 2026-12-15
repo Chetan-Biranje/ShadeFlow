@@ -14,6 +14,8 @@ test('runs the starter, configures the trigger and restores the previous draft',
 
   await page.getByRole('button', { name: 'Undo' }).click();
   await page.reload();
+  await expect(page.getByRole('region', { name: 'Run history' }).getByRole('listitem').first())
+    .toContainText('3 succeeded · 1 skipped');
   await page.getByRole('button', { name: 'Run workflow' }).click();
   await expect(page.getByText('paused · skipped')).toBeVisible();
 });

@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compile, execute } from '../packages/workflow-engine';
 import { workflowSchema } from '../packages/node-sdk';
 import starter from '../templates/starter.json';
-import { POST } from '../apps/web/app/api/v1/runs/route';
+import { openRunHistory } from '../packages/database/run-history';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { GET, POST } from '../apps/web/app/api/v1/runs/route';
 
 const workflow = () => workflowSchema.parse(starter);
 const call = (body: string, contentType = 'application/json') =>
@@ -62,6 +66,44 @@ describe('execution', () => {
 });
 
 describe('manual run API', () => {
+  let directory: string;
+
+  beforeEach(() => {
+    directory = mkdtempSync(join(tmpdir(), 'shadeflow-test-'));
+    vi.stubEnv('SHADEFLOW_HISTORY_PATH', join(directory, 'history.sqlite'));
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  it('persists a bounded history of run metadata across database connections', async () => {
+    const history = openRunHistory();
+    for (let index = 0; index < 100; index++) history.record(index, 0);
+    history.close();
+
+    const response = await call(JSON.stringify(workflow()));
+    const { run } = await response.json();
+    const listing = GET();
+    expect(listing.headers.get('cache-control')).toBe('no-store');
+    const { runs } = await listing.json();
+    expect(runs).toHaveLength(100);
+    expect(runs[0]).toEqual({ id: run.id, completedAt: run.completedAt, succeeded: 3, skipped: 1 });
+    expect(runs.at(-1)).toMatchObject({ succeeded: 1, skipped: 0 });
+  });
+
+  it('preserves the execution preview if the history database is unavailable', async () => {
+    vi.stubEnv('SHADEFLOW_HISTORY_PATH', directory);
+    const response = await call(JSON.stringify(workflow()));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      steps: expect.any(Array),
+      historyWarning: expect.any(String),
+    });
+    expect(GET().status).toBe(503);
+  });
+
   it('returns execution output without caching', async () => {
     const response = await call(JSON.stringify(workflow()));
     expect(response.status).toBe(200);
