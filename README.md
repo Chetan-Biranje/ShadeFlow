@@ -66,3 +66,7 @@ SQLite stores the history under `.shadeflow/` in the server working directory.
 Set `SHADEFLOW_HISTORY_PATH` to choose a database file. Docker Compose uses a
 named volume so run summaries survive container restarts. Use one local
 instance. PostgreSQL and background execution are later Phase 2 work.
+
+## AI assistance
+
+AI tools may assist with work in this repository. Contributors should review and verify AI-assisted changes before submitting them.
